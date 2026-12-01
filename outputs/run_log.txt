@@ -1,0 +1,36 @@
+Kurulu güç (tahmini/verilen): 77.0 MW
+Kayan pencere tahminleri:
+  2024-11: eğitim  5856 saat, test  720 saat
+  2024-12: eğitim  6576 saat, test  744 saat
+  2025-01: eğitim  7320 saat, test  744 saat
+  2025-02: eğitim  8064 saat, test  672 saat
+  2025-03: eğitim  8736 saat, test  744 saat
+  2025-04: eğitim  9480 saat, test  720 saat
+  2025-05: eğitim 10200 saat, test  744 saat
+  2025-06: eğitim 10944 saat, test  720 saat
+  2025-07: eğitim 11664 saat, test  744 saat
+  2025-08: eğitim 12408 saat, test  744 saat
+  2025-09: eğitim 13152 saat, test  720 saat
+  2025-10: eğitim 13872 saat, test  744 saat
+  2025-11: eğitim 14616 saat, test  720 saat
+  2025-12: eğitim 15336 saat, test  744 saat
+           MAE_%  RMSE_%  Bias_%     n  Pinball_%
+model                                            
+persist48  31.84   41.93   -0.22  8760        NaN
+climo      29.54   34.19    2.05  8760        NaN
+pcurve     14.53   19.96   -0.83  8760        NaN
+gbm_mean   11.73   16.79   -0.75  8760        NaN
+q50        11.07   16.60   -2.22  8760       4.33
+                                 Net gelir (TL)  ...  Mükemmel bilgiye göre gelir oranı (%)
+S0_mukemmel_bilgi                   582166966.0  ...                                  100.0
+S1_naif_D2                          519247064.6  ...                                   89.2
+S2_guc_egrisi                       548475007.9  ...                                   94.2
+S3_ML_ortalama                      555004750.8  ...                                   95.3
+S4_ML_medyan                        555737416.9  ...                                   95.5
+S5_kantil_maliyet                   555876373.2  ...                                   95.5
+S6_kantil_gelir_opt                 555900922.6  ...                                   95.5
+S7_kantil_gelir_opt+fiyat_esigi     555900922.6  ...                                   95.5
+
+[8 rows x 4 columns]
+şekiller: ['sekil2_guc_egrisi_guvenilirlik.png', 'sekil3_ornek_hafta.png', 'sekil4_maliyet_asimetrisi.png', 'sekil5_aylik_dengesizlik.png']
+exit 0
