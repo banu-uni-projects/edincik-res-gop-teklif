@@ -22,6 +22,19 @@ satış teklifi üreten olasılıksal tahmin ve teklif sistemini içerir. Sistem
 
 Üretim tahmini (GB medyan) ortalama mutlak hatası: kurulu gücün **%11,1**'i (naif: %31,8).
 
+## Etkileşimli teklif paneli
+
+`panel/` klasöründe sistemin web arayüzü vardır. Bir gün ve teklif stratejisi seçilir; panel o günün
+24 saatlik olasılıksal tahminini, GÖP teklifini, gerçekleşen üretimi, PTF/SMF'yi ve saatlik uzlaştırmayı
+(GÖP geliri, dengesizlik tutarı, ceza) gösterir. Sabit kantil deneyiyle τ değiştirilip 2025 sonucunun nasıl
+değiştiği görülebilir; günün teklif tablosu CSV olarak kopyalanabilir.
+
+- `python panel_ac.py` → paneli varsayılan tarayıcıda açar (ya da `panel/Edincik_RES_Panel.html` dosyasına çift tıklayın).
+- `panel/index.html` + `panel/panel_data.json` → bir web sunucusunda / GitHub Pages'te çalışan sürüm.
+- Veriyi yenilemek: `python src/run_pipeline.py` ardından `python tools/build_panel.py`.
+
+Panelin hesapladığı yıllık değerler Python uzlaştırma sonuçlarıyla birebir aynıdır (S5: 555,88 mn TL net gelir).
+
 ## Sistem
 
 ```mermaid
@@ -54,7 +67,8 @@ src/forecast.py    referans modeller + gradyan artırma kantil regresyonu, walk-
 src/bidding.py     teklif stratejileri ve uzlaştırma (gelir/dengesizlik) hesabı
 src/run_pipeline.py uçtan uca çalıştırma
 src/make_figures.py rapor şekilleri
-tools/             veri indirme betikleri (Open-Meteo, isteğe bağlı EPİAŞ API)
+tools/             veri indirme betikleri, panel derleme betiği
+panel/             etkileşimli web paneli (panel_ac.py ile açılır)
 outputs/tables/    sonuç tabloları (CSV)
 outputs/figures/   şekiller (PNG)
 ```

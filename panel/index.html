@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Edincik RES Teklif Paneli</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Düzen: üstte santral kimliği + 2025 göstergeleri; altında gün masası (grafik + saatlik tablo) ve yanında kontroller/τ deneyi */
+:root {
+  --bg: #edf1f3; --panel: #ffffff; --ink: #13232e; --muted: #556773; --line: #d3dce1; --soft: #f5f8f9;
+  --accent: #0f7484; --accent-ink: #ffffff;
+  --c-gen: #13232e; --c-q50: #257de0; --c-band: rgba(37,125,224,0.16); --c-bid: #e8652a;
+  --c-ptf: #556773; --c-smf: #6a4ce2; --c-naif: #b7c3ca;
+  --good: #0b7a35; --bad: #b8382f;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d161c; --panel: #142129; --ink: #e4edf1; --muted: #93a6b1; --line: #24353f; --soft: #18272f;
+  --accent: #3cb3c4; --accent-ink: #0d161c;
+  --c-gen: #e4edf1; --c-q50: #4b9cf0; --c-band: rgba(75,156,240,0.22); --c-bid: #f07a3f;
+  --c-ptf: #93a6b1; --c-smf: #9e8cf2; --c-naif: #4a5c66;
+  --good: #4cc070; --bad: #f07269; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d161c; --panel: #142129; --ink: #e4edf1; --muted: #93a6b1; --line: #24353f; --soft: #18272f;
+  --accent: #3cb3c4; --accent-ink: #0d161c;
+  --c-gen: #e4edf1; --c-q50: #4b9cf0; --c-band: rgba(75,156,240,0.22); --c-bid: #f07a3f;
+  --c-ptf: #93a6b1; --c-smf: #9e8cf2; --c-naif: #4a5c66;
+  --good: #4cc070; --bad: #f07269; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: 0.005em; }
+h1 { font-size: 28px; line-height: 1.1; }
+h2 { font-size: 18px; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+.num, td, .kpi b, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; }
+.id { display: grid; gap: 4px; min-width: 0; }
+.id .tag { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.id .tag span + span::before { content: "·"; margin: 0 8px; color: var(--line); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0; overflow: hidden; }
+.kpi { padding: 14px 16px; border-left: 1px solid var(--line); display: grid; gap: 4px; min-width: 0; }
+.kpi:first-child { border-left: 0; }
+.kpi span { font-size: 12px; color: var(--muted); }
+.kpi b { font-size: 22px; font-weight: 500; white-space: nowrap; }
+.kpi small { font-size: 12px; color: var(--muted); }
+.pos { color: var(--good); } .negv { color: var(--bad); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.field { display: grid; gap: 6px; }
+.field > label, .field > .lbl { font-size: 12px; color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: 500 13px var(--f-body); color: var(--ink); background: var(--panel); border: 0; border-left: 1px solid var(--line);
+  padding: 7px 11px; cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--soft); }
+.daypick { display: flex; gap: 6px; align-items: center; }
+.daypick input { font: 500 14px var(--f-mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; }
+.btn { font: 500 13px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 7px 11px; cursor: pointer; }
+.btn:hover { background: var(--soft); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stratdesc { font-size: 13px; color: var(--muted); max-width: 60ch; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+.head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.legend i.band { height: 10px; background: var(--c-band); }
+.chartbox { position: relative; height: 290px; }
+.chartbox.small { height: 170px; }
+
+.daystats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.daystats div { background: var(--panel); padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.daystats span { font-size: 12px; color: var(--muted); }
+.daystats b { font-family: var(--f-mono); font-weight: 500; font-size: 15px; white-space: nowrap; }
+.daystats small { font-size: 11.5px; color: var(--muted); }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th { font: 500 11.5px var(--f-body); color: var(--muted); text-align: right; padding: 7px 8px; background: var(--soft);
+  border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tfoot td { font-weight: 500; background: var(--soft); border-top: 1px solid var(--line); }
+.bidcell { color: var(--c-bid); font-weight: 500; }
+
+.tauout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 12px; }
+.tauout div { display: grid; gap: 2px; }
+.tauout span { font-size: 12px; color: var(--muted); }
+.tauout b { font-family: var(--f-mono); font-weight: 500; font-size: 17px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.rangehead { display: flex; justify-content: space-between; align-items: baseline; }
+.rangehead b { font-family: var(--f-mono); font-size: 20px; font-weight: 500; color: var(--accent); }
+.note { font-size: 12.5px; color: var(--muted); }
+.formula { font-family: var(--f-mono); font-size: 12.5px; background: var(--soft); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 10px; overflow-x: auto; white-space: nowrap; }
+footer { font-size: 12.5px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+.toast { min-height: 18px; font-size: 12px; color: var(--good); }
+#status { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 980px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { border-left: 0; border-top: 1px solid var(--line); }
+  .kpi:nth-child(-n+2) { border-top: 0; }
+  .kpi:nth-child(2n) { border-left: 1px solid var(--line); }
+  .kpi:last-child { grid-column: 1 / -1; border-left: 0; }
+}
+@media (max-width: 520px) {
+  h1 { font-size: 23px; }
+  .kpi b { font-size: 18px; }
+  .chartbox { height: 240px; }
+  .daystats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="id">
+      <h1>Edincik RES · GÖP Teklif Paneli</h1>
+      <div class="tag"><span>77 MW rüzgâr santrali</span><span>Bandırma / Balıkesir</span><span>2025 örneklem dışı test</span></div>
+    </div>
+    <div class="tag muted mono" id="status">Veri yükleniyor…</div>
+  </header>
+
+  <section class="card kpis" aria-label="2025 yıllık sonuçlar" id="kpis">
+    <div class="kpi"><span>Net gelir, 2025</span><b id="k-net">–</b><small>milyon TL</small></div>
+    <div class="kpi"><span>Dengesizlik cezası</span><b id="k-pen">–</b><small id="k-pen-s">milyon TL</small></div>
+    <div class="kpi"><span>Birim ceza</span><b id="k-unit">–</b><small>TL/MWh üretim</small></div>
+    <div class="kpi"><span>Mükemmel bilgiye oran</span><b id="k-ratio">–</b><small>üretimi önceden bilen santral = %100</small></div>
+    <div class="kpi"><span>Naif teklife göre</span><b id="k-vs">–</b><small>milyon TL, S1 ile fark</small></div>
+  </section>
+
+  <section class="card controls" aria-label="Seçimler">
+    <div class="field">
+      <span class="lbl">Teklif stratejisi</span>
+      <div class="seg" id="seg" role="group" aria-label="Teklif stratejisi"></div>
+    </div>
+    <div class="field">
+      <label for="day">Teklif günü (D)</label>
+      <div class="daypick">
+        <button class="btn" id="prev" aria-label="Önceki gün">‹</button>
+        <input type="date" id="day" min="2025-01-01" max="2025-12-31" value="2025-02-12">
+        <button class="btn" id="next" aria-label="Sonraki gün">›</button>
+      </div>
+    </div>
+    <p class="stratdesc" id="sdesc"></p>
+  </section>
+
+  <div class="main">
+    <div class="col">
+      <section class="card" aria-labelledby="t-day">
+        <div class="head-row">
+          <h2 id="t-day">Gün görünümü</h2>
+          <div class="legend">
+            <span><i class="band"></i>%10–%90 tahmin aralığı</span>
+            <span><i style="background:var(--c-q50)"></i>Medyan tahmin</span>
+            <span><i style="background:var(--c-bid)"></i>GÖP teklifi</span>
+            <span><i style="background:var(--c-gen)"></i>Gerçekleşen üretim</span>
+          </div>
+        </div>
+        <div class="chartbox"><canvas id="ch-day" aria-label="Saatlik üretim tahmini, teklif ve gerçekleşen üretim" role="img"></canvas></div>
+        <div class="head-row" style="margin-top:14px">
+          <h3>Fiyatlar (TL/MWh)</h3>
+          <div class="legend">
+            <span><i style="background:var(--c-ptf)"></i>PTF</span>
+            <span><i style="background:var(--c-smf)"></i>SMF</span>
+          </div>
+        </div>
+        <div class="chartbox small"><canvas id="ch-price" aria-label="Saatlik PTF ve SMF" role="img"></canvas></div>
+      </section>
+
+      <section class="card" aria-labelledby="t-mon">
+        <div class="head-row">
+          <h2 id="t-mon">Aylık dengesizlik cezası</h2>
+          <div class="legend">
+            <span><i style="background:var(--c-naif)"></i>S1 naif</span>
+            <span><i style="background:var(--accent)"></i><span id="mon-lbl">S5</span></span>
+          </div>
+        </div>
+        <div class="chartbox small"><canvas id="ch-mon" aria-label="Aylık dengesizlik cezası, milyon TL" role="img"></canvas></div>
+      </section>
+
+
+    </div>
+
+    <div class="col">
+      <section class="card" aria-labelledby="t-sum">
+        <h2 id="t-sum" style="margin-bottom:10px">Günün özeti</h2>
+        <div class="daystats" id="daystats"></div>
+      </section>
+
+      <section class="card" aria-labelledby="t-tau">
+        <h2 id="t-tau">Sabit kantil deneyi</h2>
+        <p class="note">Yıl boyunca her saat aynı kantilde teklif verilseydi 2025 sonucu ne olurdu? Kaydırıcıyı oynatın.</p>
+        <div class="rangehead"><label for="tau" class="muted">Teklif kantili τ</label><b id="tauv">0,55</b></div>
+        <input type="range" id="tau" min="0.2" max="0.95" step="0.05" value="0.55">
+        <div class="tauout">
+          <div><span>Net gelir</span><b id="t-net">–</b></div>
+          <div><span>Dengesizlik cezası</span><b id="t-pen">–</b></div>
+        </div>
+        <div class="chartbox small"><canvas id="ch-tau" aria-label="Sabit kantile göre yıllık dengesizlik cezası" role="img"></canvas></div>
+        <p class="note" id="tau-note"></p>
+      </section>
+
+
+
+      <section class="card" aria-labelledby="t-how">
+        <h2 id="t-how" style="margin-bottom:8px">Nasıl hesaplanıyor?</h2>
+        <div class="formula">PozDF = min(PTF, SMF) · 0,97<br>NegDF = max(PTF, SMF) · 1,03</div>
+        <p class="note">Teklif x saatin PTF'si ile satılır. Sapma d = G − x; fazla üretim PozDF'den sisteme satılır, eksik üretim NegDF'den alınır. Net gelir = x·PTF + d⁺·PozDF − d⁻·NegDF.</p>
+        <p class="note">Tahminler, GÖP kapanışından (D-1 12:30) önce yayımlanmış ECMWF, ICON ve GFS hava tahminlerinden gradyan artırmalı kantil regresyonuyla üretildi; modeller her ay yeniden eğitildi. Teklif stratejileri yalnızca D-2 sonuna kadar gerçekleşmiş veriyi kullanır.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="t-tab">
+    <div class="head-row">
+      <h2 id="t-tab">Saatlik teklif ve uzlaştırma</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="toast" id="toast" role="status"></span>
+        <button class="btn primary" id="copy">Tabloyu CSV olarak kopyala</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr>
+          <th>Saat</th><th>q10</th><th>q50</th><th>q90</th><th>τ</th><th>Teklif</th><th>Gerçek</th><th>Sapma</th>
+          <th>PTF</th><th>SMF</th><th>PozDF</th><th>NegDF</th><th>Net gelir</th><th>Ceza</th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <p class="note">Miktarlar MWh, fiyatlar TL/MWh, gelir ve ceza TL. Ceza, üretimi önceden bilen santralin gelirinden (G·PTF) farktır.</p>
+  </section>
+
+  <footer>
+    <div>Veri: EPİAŞ Şeffaflık Platformu (Edincik RES gerçek zamanlı üretim, PTF, SMF), Open-Meteo geçmiş model koşuları. Kod ve veri: <a href="https://github.com/banu-uni-projects/edincik-res-gop-teklif" target="_blank" rel="noopener">github.com/banu-uni-projects/edincik-res-gop-teklif</a></div>
+    <div>EEM3146 Elektrik Piyasası · Eren Kurt · 2111506047</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<!--PANEL_DATA-->
+<script>
+(() => {
+  const STRAT_INFO = {
+    S1: "Bir önceki günün değil, iki gün önceki aynı saatin üretimi teklif edilir (o anda bilinen son veri).",
+    S2: "ECMWF rüzgâr hızı tahmini ampirik güç eğrisinden geçirilir.",
+    S3: "Gradyan artırma modelinin ortalama (nokta) tahmini teklif edilir.",
+    S4: "Tahmin dağılımının medyanı (q50) teklif edilir.",
+    S5: "Önerilen: her saat için τ* = E[c_u]/(E[c_u]+E[c_o]) son 60 günün fiyatlarından hesaplanır, dağılımın τ* kantili teklif edilir.",
+    S6: "Her 6 saatlik blokta son 56 günde en yüksek geliri getiren kantil seçilir."
+  };
+  const ORDER = ["S1", "S2", "S3", "S4", "S5", "S6"];
+  const SANS = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const MONO = "'IBM Plex Mono', ui-monospace, Consolas, monospace";
+  const nf = (d) => new Intl.NumberFormat("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const f0 = nf(0), f1 = nf(1), f2 = nf(2);
+  const mn = (v) => f2.format(v / 1e6);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let D, N, strat = "S5", charts = {}, annual = {}, tauCurve = [];
+  const $ = (id) => document.getElementById(id);
+
+  function settle(i, x) {
+    const g = D.gen[i], p = D.ptf[i], s = D.smf[i];
+    const poz = Math.min(p, s) * (1 - D.meta.k), neg = Math.max(p, s) * (1 + D.meta.k);
+    const d = g - x, gop = x * p, imb = d >= 0 ? d * poz : d * neg;
+    const net = gop + imb, perf = g * p;
+    return { g, p, s, poz, neg, d, gop, imb, net, pen: perf - net, perf };
+  }
+  function yearOf(bids) {
+    let net = 0, pen = 0, gen = 0, perf = 0;
+    const mpen = new Array(12).fill(0);
+    for (let i = 0; i < N; i++) {
+      const r = settle(i, bids[i]); net += r.net; pen += r.pen; gen += r.g; perf += r.perf;
+      mpen[monthOf(i)] += r.pen;
+    }
+    return { net, pen, gen, perf, mpen };
+  }
+  const t0 = Date.UTC(2025, 0, 1);
+  function monthOf(i) { return new Date(t0 + i * 3600e3).getUTCMonth(); }
+  function dayIndex(iso) { return Math.round((Date.parse(iso + "T00:00:00Z") - t0) / 86400e3); }
+  function isoOf(di) { return new Date(t0 + di * 86400e3).toISOString().slice(0, 10); }
+
+  function renderSeg() {
+    const seg = $("seg"); seg.innerHTML = "";
+    ORDER.forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = k; b.title = D.meta.stratejiler[k];
+      b.setAttribute("aria-pressed", String(k === strat));
+      b.addEventListener("click", () => { strat = k; renderSeg(); renderAll(); });
+      seg.appendChild(b);
+    });
+    $("sdesc").textContent = k2name(strat) + ". " + STRAT_INFO[strat];
+  }
+  const k2name = (k) => k + " · " + D.meta.stratejiler[k];
+
+  function renderKpis() {
+    const a = annual[strat], a1 = annual.S1;
+    $("k-net").textContent = mn(a.net);
+    $("k-pen").textContent = mn(a.pen);
+    $("k-unit").textContent = f1.format(a.pen / a.gen);
+    $("k-ratio").textContent = "%" + f1.format(100 * a.net / a.perf);
+    const dv = a.net - a1.net;
+    const el = $("k-vs"); el.textContent = (dv >= 0 ? "+" : "−") + mn(Math.abs(dv));
+    el.className = dv > 0 ? "pos" : dv < 0 ? "negv" : "";
+  }
+
+  function dayData() {
+    const di = dayIndex($("day").value), s = di * 24, rows = [];
+    const qi10 = D.meta.kantiller.indexOf(0.1), qi50 = D.meta.kantiller.indexOf(0.5), qi90 = D.meta.kantiller.indexOf(0.9);
+    for (let h = 0; h < 24; h++) {
+      const i = s + h, x = D.bid[strat][i], r = settle(i, x);
+      const tau = D.tau[strat] ? D.tau[strat][i] : null;
+      rows.push({ h, x, tau, q10: D.q[qi10][i], q50: D.q[qi50][i], q90: D.q[qi90][i], ...r });
+    }
+    return rows;
+  }
+
+  function baseOpts(yTitle) {
+    const ink = css("--ink"), muted = css("--muted"), line = css("--line");
+    return {
+      responsive: true, maintainAspectRatio: false, animation: false, locale: "tr-TR",
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: css("--panel"), titleColor: ink, bodyColor: ink,
+        borderColor: line, borderWidth: 1, titleFont: { family: SANS }, bodyFont: { family: MONO } } },
+      scales: {
+        x: { grid: { color: line, drawTicks: false }, border: { color: line }, ticks: { color: muted, maxRotation: 0, autoSkipPadding: 8, font: { family: MONO, size: 11 } } },
+        y: { beginAtZero: true, grid: { color: line }, border: { display: false }, ticks: { color: muted, font: { family: MONO, size: 11 } },
+          title: { display: !!yTitle, text: yTitle, color: muted, font: { family: SANS, size: 11 } } }
+      }
+    };
+  }
+
+  function renderDay() {
+    const rows = dayData(), labels = rows.map((r) => String(r.h).padStart(2, "0"));
+    const fmt = (v) => f1.format(v) + " MWh";
+    const dsDay = [
+      { label: "q90", data: rows.map((r) => r.q90), borderWidth: 0, pointRadius: 0, fill: false, backgroundColor: css("--c-band") },
+      { label: "q10", data: rows.map((r) => r.q10), borderWidth: 0, pointRadius: 0, fill: "-1", backgroundColor: css("--c-band") },
+      { label: "Medyan", data: rows.map((r) => r.q50), borderColor: css("--c-q50"), borderWidth: 2, pointRadius: 0, tension: 0.25 },
+      { label: "Teklif", data: rows.map((r) => r.x), borderColor: css("--c-bid"), borderWidth: 2, pointRadius: 0, stepped: "middle" },
+      { label: "Gerçek", data: rows.map((r) => r.g), borderColor: css("--c-gen"), borderWidth: 2, pointRadius: 2.5, pointBackgroundColor: css("--c-gen"), tension: 0.25 }
+    ];
+    const o = baseOpts("MWh"); o.scales.y.suggestedMax = 77;
+    o.plugins.tooltip.callbacks = { label: (c) => c.dataset.label + ": " + fmt(c.parsed.y), title: (it) => "Saat " + it[0].label + ":00" };
+    if (charts.day) { charts.day.data.labels = labels; charts.day.data.datasets = dsDay; charts.day.options = o; charts.day.update(); }
+    else charts.day = new Chart($("ch-day"), { type: "line", data: { labels, datasets: dsDay }, options: o });
+
+    const dsP = [
+      { label: "PTF", data: rows.map((r) => r.p), borderColor: css("--c-ptf"), borderWidth: 2, pointRadius: 0, stepped: "middle" },
+      { label: "SMF", data: rows.map((r) => r.s), borderColor: css("--c-smf"), borderWidth: 2, pointRadius: 0, stepped: "middle", borderDash: [5, 3] }
+    ];
+    const op = baseOpts(""); op.scales.y.beginAtZero = true;
+    op.plugins.tooltip.callbacks = { label: (c) => c.dataset.label + ": " + f2.format(c.parsed.y) + " TL/MWh", title: (it) => "Saat " + it[0].label + ":00" };
+    if (charts.price) { charts.price.data.labels = labels; charts.price.data.datasets = dsP; charts.price.options = op; charts.price.update(); }
+    else charts.price = new Chart($("ch-price"), { type: "line", data: { labels, datasets: dsP }, options: op });
+
+    // tablo
+    const tb = document.querySelector("#tbl tbody"); tb.innerHTML = "";
+    let sx = 0, sg = 0, sgop = 0, simb = 0, snet = 0, spen = 0, sperf = 0;
+    rows.forEach((r) => {
+      sx += r.x; sg += r.g; sgop += r.gop; simb += r.imb; snet += r.net; spen += r.pen; sperf += r.perf;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${String(r.h).padStart(2, "0")}:00</td><td>${f1.format(r.q10)}</td><td>${f1.format(r.q50)}</td><td>${f1.format(r.q90)}</td>` +
+        `<td>${r.tau == null ? "–" : f2.format(r.tau)}</td><td class="bidcell">${f1.format(r.x)}</td><td>${f2.format(r.g)}</td>` +
+        `<td class="${r.d >= 0 ? "" : "negv"}">${(r.d >= 0 ? "+" : "−") + f2.format(Math.abs(r.d))}</td><td>${f2.format(r.p)}</td><td>${f2.format(r.s)}</td>` +
+        `<td>${f2.format(r.poz)}</td><td>${f2.format(r.neg)}</td><td>${f0.format(r.net)}</td><td>${f0.format(r.pen)}</td>`;
+      tb.appendChild(tr);
+    });
+    document.querySelector("#tbl tfoot").innerHTML = `<tr><td>Toplam</td><td></td><td></td><td></td><td></td><td class="bidcell">${f1.format(sx)}</td>` +
+      `<td>${f2.format(sg)}</td><td>${(sg - sx >= 0 ? "+" : "−") + f2.format(Math.abs(sg - sx))}</td><td></td><td></td><td></td><td></td>` +
+      `<td>${f0.format(snet)}</td><td>${f0.format(spen)}</td></tr>`;
+
+    const ds = $("daystats");
+    const cells = [
+      ["Üretim", f1.format(sg) + " MWh"], ["GÖP satışı", f1.format(sx) + " MWh"], ["GÖP geliri", f0.format(sgop) + " TL"],
+      ["Dengesizlik tutarı", (simb >= 0 ? "+" : "−") + f0.format(Math.abs(simb)) + " TL"], ["Net gelir", f0.format(snet) + " TL"],
+      ["Ceza", f0.format(spen) + " TL", sperf > 0 ? "mükemmel gelirin %" + f1.format(100 * spen / sperf) + "'i" : ""]
+    ];
+    ds.innerHTML = cells.map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</div>`).join("");
+    $("t-day").textContent = "Gün görünümü · " + new Date(Date.parse($("day").value + "T12:00:00Z")).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" });
+    try { localStorage.setItem("edincik-panel", JSON.stringify({ day: $("day").value, strat })); } catch (e) {}
+  }
+
+  function renderTau() {
+    const tau = Number($("tau").value), qi = D.meta.kantiller.findIndex((q) => Math.abs(q - tau) < 1e-6);
+    const pt = tauCurve[qi];
+    $("tauv").textContent = f2.format(tau);
+    $("t-net").textContent = mn(pt.net) + " mn TL";
+    $("t-pen").textContent = mn(pt.pen) + " mn TL";
+    const best = tauCurve.reduce((a, b) => (b.pen < a.pen ? b : a));
+    const s = annual[strat];
+    $("tau-note").textContent = `Sonradan bakınca en iyi sabit kantil τ = ${f2.format(best.tau)} (${mn(best.pen)} mn TL ceza). ` +
+      `${strat} stratejisi yalnızca geçmiş veriyle ${mn(s.pen)} mn TL cezaya ulaştı.`;
+    const pts = tauCurve.filter((c) => c.tau >= 0.2);
+    const o = baseOpts("mn TL"); o.scales.y.beginAtZero = false; o.interaction = { mode: "nearest", intersect: false };
+    o.scales.x.type = "linear"; o.scales.x.min = 0.2; o.scales.x.max = 0.95;
+    o.scales.x.ticks.callback = (v) => f2.format(v); o.scales.x.ticks.stepSize = 0.15;
+    o.plugins.tooltip.callbacks = { label: (c) => c.dataset.label + ": " + f2.format(c.parsed.y) + " mn TL", title: (it) => "τ = " + f2.format(it[0].parsed.x) };
+    const ds = [
+      { label: "Sabit τ cezası", data: pts.map((c) => ({ x: c.tau, y: c.pen / 1e6 })), borderColor: css("--c-q50"), borderWidth: 2, pointRadius: 2, tension: 0.2 },
+      { label: "Seçili τ", data: [{ x: tau, y: pt.pen / 1e6 }], borderColor: css("--accent"), backgroundColor: css("--accent"), pointRadius: 6, showLine: false },
+      { label: strat, data: [{ x: 0.2, y: s.pen / 1e6 }, { x: 0.95, y: s.pen / 1e6 }], borderColor: css("--c-bid"), borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0 }
+    ];
+    if (charts.tau) { charts.tau.data.datasets = ds; charts.tau.options = o; charts.tau.update(); }
+    else charts.tau = new Chart($("ch-tau"), { type: "line", data: { datasets: ds }, options: o });
+  }
+
+  function renderMonthly() {
+    const labels = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    $("mon-lbl").textContent = strat;
+    const ds = [
+      { label: "S1 naif", data: annual.S1.mpen.map((v) => v / 1e6), backgroundColor: css("--c-naif"), borderRadius: 3, barPercentage: 0.8, categoryPercentage: 0.75 },
+      { label: strat, data: annual[strat].mpen.map((v) => v / 1e6), backgroundColor: css("--accent"), borderRadius: 3, barPercentage: 0.8, categoryPercentage: 0.75 }
+    ];
+    const o = baseOpts("mn TL");
+    o.plugins.tooltip.callbacks = { label: (c) => c.dataset.label + ": " + f2.format(c.parsed.y) + " mn TL" };
+    if (charts.mon) { charts.mon.data.datasets = ds; charts.mon.options = o; charts.mon.update(); }
+    else charts.mon = new Chart($("ch-mon"), { type: "bar", data: { labels, datasets: ds }, options: o });
+  }
+
+  function renderAll() { renderKpis(); renderDay(); renderTau(); renderMonthly(); }
+
+  function shiftDay(k) {
+    const di = Math.min(364, Math.max(0, dayIndex($("day").value) + k));
+    $("day").value = isoOf(di); renderDay();
+  }
+
+  function copyCsv() {
+    const rows = dayData();
+    const head = "tarih;saat;strateji;q10_MWh;q50_MWh;q90_MWh;tau;teklif_MWh;gercek_MWh;sapma_MWh;PTF;SMF;PozDF;NegDF;net_gelir_TL;ceza_TL";
+    const c = (v, d) => v == null ? "" : v.toFixed(d).replace(".", ",");
+    const lines = rows.map((r) => [$("day").value, String(r.h).padStart(2, "0") + ":00", strat, c(r.q10, 1), c(r.q50, 1), c(r.q90, 1), c(r.tau, 2),
+      c(r.x, 1), c(r.g, 2), c(r.d, 2), c(r.p, 2), c(r.s, 2), c(r.poz, 2), c(r.neg, 2), c(r.net, 0), c(r.pen, 0)].join(";"));
+    const text = [head, ...lines].join("\n");
+    const ok = () => { $("toast").textContent = "Kopyalandı · 24 saat"; setTimeout(() => ($("toast").textContent = ""), 2500); };
+    try {
+      navigator.clipboard.writeText(text).then(ok, () => fallback(text));
+    } catch (e) { fallback(text); }
+    function fallback(t) {
+      const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { $("toast").textContent = "Kopyalanamadı"; } ta.remove();
+    }
+  }
+
+  function init(data) {
+    D = data; N = D.gen.length;
+    try { const s = JSON.parse(localStorage.getItem("edincik-panel") || "null"); if (s) { if (s.day) $("day").value = s.day; if (s.strat) strat = s.strat; } } catch (e) {}
+    ORDER.forEach((k) => (annual[k] = yearOf(D.bid[k])));
+    tauCurve = D.meta.kantiller.map((q, j) => ({ tau: q, ...yearOf(D.q[j]) }));
+    $("status").textContent = "8.760 saat · 01.01–31.12.2025";
+    renderSeg(); renderAll();
+    $("prev").addEventListener("click", () => shiftDay(-1));
+    $("next").addEventListener("click", () => shiftDay(1));
+    $("day").addEventListener("change", () => { if ($("day").value) renderDay(); });
+    $("tau").addEventListener("input", renderTau);
+    $("copy").addEventListener("click", copyCsv);
+    const rerender = () => renderAll();
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) {}
+    new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  function start() {
+    if (typeof Chart === "undefined") { $("status").textContent = "Grafik kütüphanesi yüklenemedi; internet bağlantısını kontrol edin."; return; }
+    Chart.defaults.font.family = SANS;
+    if (window.PANEL_DATA) return init(window.PANEL_DATA);
+    fetch("panel_data.json").then((r) => r.json()).then(init)
+      .catch(() => ($("status").textContent = "Veri dosyası (panel_data.json) okunamadı."));
+  }
+  start();
+})();
+</script>
+
+</body>
+</html>
